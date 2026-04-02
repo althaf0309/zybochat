@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Chat with {{ other_user.username }} | ZyboChat{% endblock %}
+{% block content %}
+<section class="chat-layout">
+    <div class="chat-side-panel">
+        <span class="section-tag">Live Link</span>
+        <h1 class="panel-display">Direct channel with {{ other_user.username }}</h1>
+        <p class="section-copy">A secure, one-to-one message stream with history, delivery tracking, and responsive read status updates.</p>
+        <div class="status-panel">
+            <div class="status-row">
+                <span class="status-label">Connection state</span>
+                <span class="status-value">Encrypted session</span>
+            </div>
+            <div class="status-row">
+                <span class="status-label">Peer status</span>
+                <span class="status-value">
+                    {% if other_user.is_online %}
+                        <span class="status-dot online me-1"></span>Online
+                    {% else %}
+                        <span class="status-dot offline me-1"></span>Last seen {{ other_user.last_seen|date:"M d, Y h:i A" }}
+                    {% endif %}
+                </span>
+            </div>
+            <div class="status-row">
+                <span class="status-label">Read protocol</span>
+                <span class="status-value">&#10003; sent / &#10003;&#10003; read</span>
+            </div>
+        </div>
+        <a href="{% url 'user_list' %}" class="btn btn-outline-light nav-action mt-3">Back To Directory</a>
+    </div>
+
+    <div class="chat-main-panel">
+        <div class="chat-card">
+            <div class="chat-topbar">
+                <div>
+                    <span class="section-tag">Channel Feed</span>
+                    <h3 class="panel-title mb-1">{{ other_user.username }}</h3>
+                </div>
+                <div class="panel-chip">Realtime sync active</div>
+            </div>
+            <div class="chat-surface">
+                <div id="chat-log" class="chat-log">
+                    {% for message in chat_messages %}
+                        <div class="message-row {% if message.sender_id == request.user.id %}mine{% else %}theirs{% endif %}" data-message-id="{{ message.id }}">
+                            <div class="message-bubble">
+                                <div>{{ message.content }}</div>
+                                <div class="message-meta">
+                                    <span>{{ message.timestamp|date:"M d, Y h:i A" }}</span>
+                                    {% if message.sender_id == request.user.id %}
+                                        <span class="read-status">{% if message.is_read %}&#10003;&#10003;{% else %}&#10003;{% endif %}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="empty-chat text-center text-muted py-5">No messages yet. Say hello.</div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="chat-input-wrap">
+                <div id="typing-indicator" class="small text-muted mb-2 d-none">{{ other_user.username }} is typing...</div>
+                <form id="chat-form" class="chat-form">
+                    <input type="text" id="chat-message-input" class="form-control chat-input" maxlength="500" placeholder="Transmit a message..." autocomplete="off">
+                    <button type="submit" class="btn btn-cyber">Send</button>
+                </form>
+                <div id="chat-error" class="text-danger small mt-2"></div>
+            </div>
+        </div>
+    </div>
+</section>
+{{ other_user.id|json_script:"other-user-id" }}
+{{ request.user.id|json_script:"current-user-id" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Users | ZyboChat{% endblock %}
+{% block content %}
+<section class="dashboard-shell">
+    <div class="hero-panel">
+        <div>
+            <span class="section-tag">Operator Directory</span>
+            <h1 class="panel-display">Scan active users and open a direct neural channel.</h1>
+            <p class="section-copy mb-0">Your control surface shows operator presence, unread signals, and quick access to private chat rooms in a futuristic heads-up layout.</p>
+        </div>
+        <div class="hero-metrics">
+            <div class="hud-tile">
+                <span class="hud-value">{{ users|length }}</span>
+                <span class="hud-label">Detected users</span>
+            </div>
+            <div class="hud-tile">
+                <span class="hud-value">LIVE</span>
+                <span class="hud-label">Presence feed</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="directory-panel">
+        <div class="panel-header panel-header-spread">
+            <div>
+                <span class="section-tag">User Matrix</span>
+                <h2 class="panel-title">Available operators</h2>
+            </div>
+            <span class="panel-chip">Private channels only</span>
+        </div>
+        <div class="directory-grid">
+            {% for user in users %}
+                <a href="{% url 'chat' user.id %}" class="user-card">
+                    <div class="user-card-main">
+                        <div class="user-avatar">{{ user.username|slice:":2"|upper }}</div>
+                        <div>
+                            <div class="user-name">{{ user.username }}</div>
+                            <div class="user-meta">
+                                <span class="status-dot {% if user.is_online %}online{% else %}offline{% endif %}"></span>
+                                {% if user.is_online %}
+                                    <span>Online now</span>
+                                {% else %}
+                                    <span>Last seen {{ user.last_seen|date:"M d, Y h:i A" }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-card-side">
+                        {% if user.unread_count %}
+                            <span class="signal-badge">{{ user.unread_count }} unread</span>
+                        {% else %}
+                            <span class="panel-chip muted-chip">Channel clear</span>
+                        {% endif %}
+                    </div>
+                </a>
+            {% empty %}
+                <div class="empty-panel">No other users available yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

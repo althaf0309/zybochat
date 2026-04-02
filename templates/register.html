@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Register | ZyboChat{% endblock %}
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-copy">
+        <span class="section-tag">Access Point</span>
+        <h1 class="display-title">Launch your private communication node.</h1>
+        <p class="section-copy">Create a ZyboChat identity to enter the live operator network, track active users, and open secure one-to-one channels in real time.</p>
+        <div class="feature-stack">
+            <div class="feature-card">
+                <span class="feature-kicker">Realtime</span>
+                <strong>Low-latency direct messaging</strong>
+            </div>
+            <div class="feature-card">
+                <span class="feature-kicker">Presence</span>
+                <strong>Online signals and read receipts</strong>
+            </div>
+            <div class="feature-card">
+                <span class="feature-kicker">Secure</span>
+                <strong>Authenticated operator-only access</strong>
+            </div>
+        </div>
+    </div>
+    <div class="auth-card">
+        <div class="panel-header">
+            <div>
+                <span class="section-tag">Registration</span>
+                <h2 class="panel-title">Create account</h2>
+            </div>
+        </div>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-cyber w-100">Enter Network</button>
+        </form>
+        <p class="panel-footer-note">Already synced? <a href="{% url 'login' %}">Login</a></p>
+    </div>
+</section>
+{% endblock %}
